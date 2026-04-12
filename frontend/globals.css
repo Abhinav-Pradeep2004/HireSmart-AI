@@ -1,0 +1,130 @@
+/*
+ * globals.css
+ *
+ * This file does three things:
+ *  1. Imports Tailwind's base, components, and utilities
+ *  2. Defines CSS custom properties (variables) for light + dark mode
+ *  3. Defines portal-specific overrides (admin = violet, candidate = teal)
+ *
+ * shadcn/ui reads the :root variables to theme all its components.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Light mode defaults (candidate portal theme — teal) ─── */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --primary: 161 69% 36%;        /* teal-600 #0F6E56 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 162 62% 93%;      /* teal-50 #E1F5EE */
+    --secondary-foreground: 162 62% 16%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 162 62% 93%;
+    --accent-foreground: 162 62% 16%;
+
+    --destructive: 14 82% 51%;     /* coral-400 */
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 161 69% 36%;
+
+    --radius: 0.75rem;             /* 12px — our lg radius */
+  }
+
+  /* ─── Dark mode ─── */
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --primary: 161 69% 50%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 162 62% 10%;
+    --secondary-foreground: 162 62% 80%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 162 62% 10%;
+    --accent-foreground: 162 62% 80%;
+
+    --destructive: 14 82% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 161 69% 50%;
+  }
+
+  /*
+   * Admin portal override — violet primary.
+   * The admin layout wraps everything in <div data-portal="admin">.
+   * These variables override the teal defaults for admin-only UI.
+   */
+  [data-portal="admin"] {
+    --primary: 245 50% 51%;        /* violet-600 #534AB7 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 246 93% 96%;      /* violet-50 #EEEDFE */
+    --secondary-foreground: 245 50% 27%;
+
+    --accent: 246 93% 96%;
+    --accent-foreground: 245 50% 27%;
+
+    --ring: 245 50% 51%;
+  }
+}
+
+/* ─── Base resets ─── */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+
+  /*
+   * Smooth scrolling for the whole page.
+   * Respects user preference for reduced motion.
+   */
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
+
+/* ─── Custom utility classes ─── */
+@layer utilities {
+  /*
+   * ATS score color utilities.
+   * Usage: <span className={getAtsClass(score)}>84%</span>
+   */
+  .ats-good  { @apply text-[#085041] bg-[#E1F5EE] border-[#9FE1CB]; }
+  .ats-mid   { @apply text-[#633806] bg-[#FAEEDA] border-[#EF9F27]; }
+  .ats-poor  { @apply text-[#712B13] bg-[#FAECE7] border-[#F0997B]; }
+}
+

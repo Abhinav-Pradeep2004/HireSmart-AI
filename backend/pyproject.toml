@@ -1,0 +1,125 @@
+[build-system]
+# build-system tells pip HOW to build this package.
+# We use hatchling — modern, fast, recommended by PyPA.
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hiresmart-backend"
+version = "0.1.0"
+description = "HireSmart AI — FastAPI backend for XYZ Tech hiring platform"
+requires-python = ">=3.11"
+
+# ── Runtime dependencies ──────────────────────────────────────────────────────
+dependencies = [
+    # FastAPI: the web framework. "standard" installs uvicorn + email-validator too.
+    "fastapi[standard]>=0.111.0",
+
+    # Uvicorn: the ASGI server that runs FastAPI.
+    # An ASGI server handles async Python web apps (like our FastAPI app).
+    # Uvicorn is the standard choice — fast and production-ready.
+    "uvicorn[standard]>=0.30.0",
+
+    # Pydantic v2: data validation for request/response schemas.
+    # FastAPI is built on Pydantic — every request body and response
+    # is validated automatically against a Pydantic model.
+    "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",    # reads config from .env files
+
+    # SQLAlchemy: ORM for talking to PostgreSQL.
+    # We write Python classes (models) and SQLAlchemy generates SQL queries.
+    # No raw SQL needed for standard CRUD — SQLAlchemy handles it.
+    "sqlalchemy>=2.0.30",
+    "asyncpg>=0.29.0",             # async PostgreSQL driver (SQLAlchemy uses this)
+
+    # Alembic: database migrations.
+    # When we change a model (add a column, rename a field),
+    # Alembic generates a migration script to update the production DB safely.
+    "alembic>=1.13.1",
+
+    # Supabase Python client: for file storage (resume uploads).
+    "supabase>=2.4.6",
+
+    # Authentication
+    "python-jose[cryptography]>=3.3.0",  # JWT creation and validation
+    "passlib[bcrypt]>=1.7.4",            # password hashing (bcrypt algorithm)
+    "python-multipart>=0.0.9",           # needed to parse file uploads in FastAPI
+
+    # Anthropic Claude API
+    "anthropic>=0.28.0",
+
+    # spaCy: NLP for keyword extraction from job descriptions.
+    # We use it to extract noun phrases and technical terms from JD text.
+    "spacy>=3.7.4",
+
+    # scikit-learn: TF-IDF vectoriser for fast resume-JD similarity scoring.
+    # Used as a cheap pre-filter before calling Claude (saves API costs).
+    "scikit-learn>=1.5.0",
+    "numpy>=1.26.4",
+
+    # PDF and DOCX parsing
+    "pymupdf>=1.24.4",             # PyMuPDF: fast PDF text extraction
+    "python-docx>=1.1.2",          # DOCX text extraction
+
+    # Celery: distributed task queue for background jobs.
+    # e.g. "score all resumes when a new job is posted" runs in background.
+    "celery[redis]>=5.4.0",
+
+    # Redis client (used by Celery broker and our own caching)
+    "redis>=5.0.6",
+
+    # Email sending via Resend API
+    "resend>=2.1.0",
+
+    # HTTP client for calling external APIs
+    "httpx>=0.27.0",
+
+    # CORS headers support
+    "starlette>=0.37.2",
+
+    # Environment variable loading from .env files
+    "python-dotenv>=1.0.1",
+]
+
+# ── Development-only dependencies ────────────────────────────────────────────
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+    "pytest-asyncio>=0.23.7",      # async test support
+    "httpx>=0.27.0",               # used by FastAPI TestClient
+    "pytest-cov>=5.0.0",           # test coverage reports
+    "ruff>=0.4.7",                 # linter + formatter (replaces flake8, black, isort)
+    "mypy>=1.10.0",                # static type checker
+]
+
+# ── Tool configuration ────────────────────────────────────────────────────────
+[tool.ruff]
+# Ruff is a Rust-based Python linter — 100x faster than flake8.
+# It also formats code (like black) and sorts imports (like isort).
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "F",   # pyflakes (unused imports, undefined names)
+    "I",   # isort (import ordering)
+    "UP",  # pyupgrade (modernise syntax)
+]
+ignore = [
+    "E501", # line too long — ruff format handles this
+]
+
+[tool.pytest.ini_options]
+# asyncio_mode = "auto" means pytest-asyncio automatically handles async test functions.
+# Without this, async tests would need explicit @pytest.mark.asyncio decorators.
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = false         # we'll tighten this as the codebase matures
+ignore_missing_imports = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/app"]
